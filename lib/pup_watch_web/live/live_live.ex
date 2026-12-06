@@ -233,7 +233,13 @@ defmodule PupWatchWeb.LiveLive do
           <.icon name="hero-map-pin" class="size-4" /> {p.name}
         </button>
         <div class="ml-auto flex gap-2">
-          <div id="cast" phx-hook="CastButton" phx-update="ignore" hidden>
+          <div
+            id="cast"
+            phx-hook="CastButton"
+            phx-update="ignore"
+            data-url={Application.get_env(:pup_watch, :tv_stream_url)}
+            hidden
+          >
             <button type="button" class="btn btn-sm btn-soft">
               <span class="hero-tv size-4"></span> Cast to TV
             </button>

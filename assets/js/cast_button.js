@@ -45,7 +45,10 @@ export const CastButton = {
     await this.context.requestSession().catch(() => {})
     const session = this.context.getCurrentSession()
     if (!session) return
-    const media = new chrome.cast.media.MediaInfo(`${location.origin}/tv/stream.m3u8`, "application/x-mpegurl")
+    const media = new chrome.cast.media.MediaInfo(
+      this.el.dataset.url || `${location.origin}/tv/stream.m3u8`,
+      "application/x-mpegurl",
+    )
     media.streamType = chrome.cast.media.StreamType.LIVE
     media.hlsSegmentFormat = chrome.cast.media.HlsSegmentFormat.TS
     media.hlsVideoSegmentFormat = chrome.cast.media.HlsVideoSegmentFormat.MPEG2_TS

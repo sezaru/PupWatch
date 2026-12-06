@@ -68,6 +68,11 @@ if url = System.get_env("GO2RTC_URL") do
   config :pup_watch, :camera, go2rtc_url: url
 end
 
+# The Chromecast resolves names through Google's DNS, so it gets a LAN address instead.
+if url = System.get_env("TV_STREAM_URL") do
+  config :pup_watch, :tv_stream_url, url
+end
+
 if config_env() == :prod do
   secret_key_base =
     System.get_env("SECRET_KEY_BASE") ||

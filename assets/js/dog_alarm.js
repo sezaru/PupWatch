@@ -4,6 +4,12 @@ const VOLUME_KEY = "pupwatch:dog-alarm-volume"
 // A square wave at 0.4 is already piercing, so the default 50% gives 0.2.
 const MAX_GAIN = 0.4
 
+// Shared across mounts: a LiveView reconnect remounts the hook, and a fresh context
+// made outside a user gesture starts suspended, so it would stay silent.
+let ctx
+
+const audio = () => (ctx ||= new AudioContext())
+
 export const DogAlarm = {
   mounted() {
     this.toggleBtn = this.el.querySelector("[data-toggle]")
@@ -13,21 +19,41 @@ export const DogAlarm = {
     this.on = localStorage.getItem(KEY) === "on"
     this.volumeInput.value = localStorage.getItem(VOLUME_KEY) ?? 50
 
-    // Browsers only let audio start from a user gesture; after a reload any tap unlocks it.
-    this.unlock = () => this.on && this.audio().resume()
-    document.addEventListener("pointerdown", this.unlock)
+    this.listening = new AbortController()
+    const opts = {signal: this.listening.signal}
 
+    audio().addEventListener("statechange", () => this.render(), opts)
+
+    // Browsers only let audio start from a user gesture, and suspend it again on their own
+    // (screen off, backgrounded tab); any tap or a return to the page resumes it.
+    this.unlock = () => this.on && audio().resume()
+    document.addEventListener("pointerdown", this.unlock, opts)
+    document.addEventListener("keydown", this.unlock, opts)
+    document.addEventListener(
+      "visibilitychange",
+      () => document.visibilityState === "visible" && this.unlock(),
+      opts,
+    )
+
+    // Read before the document listener resumes audio, so a tap on the muted button arms it
+    // instead of switching the alarm off.
+    this.toggleBtn.addEventListener(
+      "pointerdown",
+      () => (this.arming = this.on && ctx.state !== "running"),
+      opts,
+    )
     this.toggleBtn.addEventListener("click", () => {
+      if (this.arming) return void (this.arming = false)
       this.on = !this.on
       localStorage.setItem(KEY, this.on ? "on" : "off")
       if (!this.on) this.stop()
       this.render()
-    })
-    this.stopBtn.addEventListener("click", () => this.stop())
+    }, opts)
+    this.stopBtn.addEventListener("click", () => this.stop(), opts)
     this.volumeInput.addEventListener("change", () => {
       localStorage.setItem(VOLUME_KEY, this.volumeInput.value)
-      if (!this.timer) this.beep(880)
-    })
+      if (!this.timer) audio().resume().then(() => this.beep(880))
+    }, opts)
 
     this.handleEvent("dog_arrived", () => this.on && this.ring())
     this.handleEvent("dog_left", () => this.stop())
@@ -36,18 +62,14 @@ export const DogAlarm = {
 
   destroyed() {
     this.stop()
-    document.removeEventListener("pointerdown", this.unlock)
-    this.ctx?.close()
-  },
-
-  audio() {
-    this.ctx ||= new AudioContext()
-    return this.ctx
+    this.listening.abort()
   },
 
   beep(freq) {
-    const ctx = this.audio()
-    ctx.resume()
+    const ctx = audio()
+    // A suspended context's clock is frozen: beeps scheduled now would all fire together,
+    // stacked, the moment it resumes.
+    if (ctx.state !== "running") return void ctx.resume()
     const t = ctx.currentTime
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
@@ -83,10 +105,13 @@ export const DogAlarm = {
   },
 
   render() {
-    this.toggleBtn.className = `btn btn-sm ${this.on ? "btn-primary" : "btn-soft"}`
-    this.toggleBtn.innerHTML = this.on
-      ? `<span class="hero-bell-alert size-4"></span> Dog alarm on`
-      : `<span class="hero-bell-slash size-4"></span> Dog alarm off`
+    const muted = this.on && ctx?.state !== "running"
+    this.toggleBtn.className = `btn btn-sm ${muted ? "btn-warning" : this.on ? "btn-primary" : "btn-soft"}`
+    this.toggleBtn.innerHTML = muted
+      ? `<span class="hero-speaker-x-mark size-4"></span> Alarm muted, tap to arm`
+      : this.on
+        ? `<span class="hero-bell-alert size-4"></span> Dog alarm on`
+        : `<span class="hero-bell-slash size-4"></span> Dog alarm off`
     this.stopBtn.classList.toggle("hidden", !this.timer)
     this.volumeBox.hidden = !this.on
   },

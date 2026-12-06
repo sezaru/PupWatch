@@ -13,7 +13,7 @@ defmodule PupWatch.Application do
       PupWatch.Repo,
       PupWatch.Tapo.Client,
       {Phoenix.PubSub, name: PupWatch.PubSub},
-      PupWatch.Go2rtc.Hls,
+      {PupWatch.Tv, source: Application.fetch_env!(:pup_watch, :camera)[:record_source]},
       PupWatchWeb.Endpoint,
       # after the endpoint: Ash notifications are broadcast through it
       PupWatch.Pipeline

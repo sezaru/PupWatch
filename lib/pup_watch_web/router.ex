@@ -27,7 +27,7 @@ defmodule PupWatchWeb.Router do
   # Fetched by the Chromecast itself: no session, no CSRF, any Accept.
   scope "/tv", PupWatchWeb do
     get "/stream.m3u8", TvStreamController, :playlist
-    get "/hls/segment.ts", TvStreamController, :segment
+    get "/:file", TvStreamController, :segment
   end
 
   scope "/api", PupWatchWeb.Api do

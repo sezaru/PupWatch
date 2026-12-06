@@ -232,17 +232,24 @@ defmodule PupWatchWeb.LiveLive do
         >
           <.icon name="hero-map-pin" class="size-4" /> {p.name}
         </button>
-        <div id="dog-alarm" phx-hook="DogAlarm" phx-update="ignore" class="ml-auto flex gap-2">
-          <button type="button" data-stop class="btn btn-sm btn-error animate-pulse hidden">
-            <span class="hero-speaker-x-mark size-4"></span> Stop alarm
-          </button>
-          <label data-volume-box hidden class="flex items-center gap-2" title="Alarm volume">
-            <span class="hero-speaker-wave size-4 opacity-70"></span>
-            <input type="range" data-volume min="0" max="100" class="range range-xs w-24" />
-          </label>
-          <button type="button" data-toggle class="btn btn-sm btn-soft">
-            <span class="hero-bell-slash size-4"></span> Dog alarm off
-          </button>
+        <div class="ml-auto flex gap-2">
+          <div id="cast" phx-hook="CastButton" phx-update="ignore" hidden>
+            <button type="button" class="btn btn-sm btn-soft">
+              <span class="hero-tv size-4"></span> Cast to TV
+            </button>
+          </div>
+          <div id="dog-alarm" phx-hook="DogAlarm" phx-update="ignore" class="flex gap-2">
+            <button type="button" data-stop class="btn btn-sm btn-error animate-pulse hidden">
+              <span class="hero-speaker-x-mark size-4"></span> Stop alarm
+            </button>
+            <label data-volume-box hidden class="flex items-center gap-2" title="Alarm volume">
+              <span class="hero-speaker-wave size-4 opacity-70"></span>
+              <input type="range" data-volume min="0" max="100" class="range range-xs w-24" />
+            </label>
+            <button type="button" data-toggle class="btn btn-sm btn-soft">
+              <span class="hero-bell-slash size-4"></span> Dog alarm off
+            </button>
+          </div>
         </div>
       </div>
 

@@ -7,7 +7,7 @@ REMOTE="${PUPWATCH_REMOTE:-/mnt/main/projects/pupwatch}"
 
 rsync -a --delete \
   --exclude /_build --exclude /deps --exclude /.devenv --exclude /.git \
-  --exclude /priv/static/assets --exclude /tmp --exclude '/.env*' --exclude '/.nix-*' \
+  --exclude /priv/static/assets --exclude /tmp --exclude '/.env*' --exclude '/.nix-*' --exclude '/priv/models/*.onnx' \
   "$ROOT/" "snorlax:$REMOTE/"
 
 status=0

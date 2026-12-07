@@ -15,12 +15,14 @@ export const LiveVideo = {
     this.talkLabel = this.el.querySelector("[data-talk-label]")
     this.speakerBtn = this.el.querySelector("[data-speaker]")
 
-    this.speakerBtn.addEventListener("click", () => this.toggleSpeaker())
-    this.talkBtn.addEventListener("pointerdown", e => { e.preventDefault(); this.startTalk() })
-    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) {
-      this.talkBtn.addEventListener(ev, () => this.stopTalk())
+    this.speakerBtn?.addEventListener("click", () => this.toggleSpeaker())
+    if (this.talkBtn) {
+      this.talkBtn.addEventListener("pointerdown", e => { e.preventDefault(); this.startTalk() })
+      for (const ev of ["pointerup", "pointerleave", "pointercancel"]) {
+        this.talkBtn.addEventListener(ev, () => this.stopTalk())
+      }
+      this.talkBtn.addEventListener("contextmenu", e => e.preventDefault())
     }
-    this.talkBtn.addEventListener("contextmenu", e => e.preventDefault())
 
     this.setupOverlay()
     this.handleEvent("detection", ({box}) => this.drawBox(box))
@@ -71,7 +73,10 @@ export const LiveVideo = {
     this.video.srcObject = stream
 
     pc.addTransceiver("video", {direction: "recvonly"})
-    this.audio = pc.addTransceiver("audio", {direction: "sendrecv"})
+    // An old Chromecast drops most video frames to keep them in sync with the camera's audio.
+    if (this.el.dataset.audio !== "false") {
+      this.audio = pc.addTransceiver("audio", {direction: "sendrecv"})
+    }
     pc.ontrack = e => stream.addTrack(e.track)
     pc.onconnectionstatechange = () => {
       if (pc !== this.pc) return

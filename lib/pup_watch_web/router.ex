@@ -19,6 +19,7 @@ defmodule PupWatchWeb.Router do
 
     live "/", LiveLive
     live "/recordings", RecordingsLive
+    live "/tv", TvLive
     get "/live.mp4", LiveStreamController, :show
     get "/clips/:id", ClipController, :clip
     get "/thumbs/:id", ClipController, :thumb

@@ -112,4 +112,24 @@ defmodule PupWatchWeb.CameraComponents do
     </section>
     """
   end
+
+  attr :status, :atom, required: true
+  attr :since, :any, required: true
+  attr :class, :string, default: nil
+
+  def status_badge(assigns) do
+    ~H"""
+    <span :if={@status == :dog_present} class={["badge badge-error gap-1 animate-pulse", @class]}>
+      <span class="hero-video-camera-mini size-4"></span>
+      Dog detected · REC
+      <span id="rec-elapsed" phx-hook="Elapsed" data-since={DateTime.to_iso8601(@since)}></span>
+    </span>
+    <span :if={@status == :watching} class={["badge badge-neutral gap-1", @class]}>
+      <span class="hero-eye-mini size-4"></span> Watching
+    </span>
+    <span :if={@status == :offline} class={["badge badge-warning gap-1", @class]}>
+      <span class="hero-signal-slash-mini size-4"></span> Detector offline
+    </span>
+    """
+  end
 end

@@ -196,17 +196,7 @@ defmodule PupWatchWeb.LiveLive do
         </div>
 
         <div class="absolute top-3 right-3 pointer-events-none">
-          <span :if={@status == :dog_present} class="badge badge-error gap-1 animate-pulse">
-            <span class="hero-video-camera-mini size-4"></span>
-            Dog detected · REC
-            <span id="rec-elapsed" phx-hook="Elapsed" data-since={DateTime.to_iso8601(@since)}></span>
-          </span>
-          <span :if={@status == :watching} class="badge badge-neutral gap-1">
-            <span class="hero-eye-mini size-4"></span> Watching
-          </span>
-          <span :if={@status == :offline} class="badge badge-warning gap-1">
-            <span class="hero-signal-slash-mini size-4"></span> Detector offline
-          </span>
+          <.status_badge status={@status} since={@since} />
         </div>
 
         <div class="absolute bottom-3 right-3 grid grid-cols-3 gap-1">
@@ -237,7 +227,7 @@ defmodule PupWatchWeb.LiveLive do
             id="cast"
             phx-hook="CastButton"
             phx-update="ignore"
-            data-url={Application.get_env(:pup_watch, :tv_stream_url)}
+            data-url={Application.get_env(:pup_watch, :tv_url)}
             hidden
           >
             <button type="button" class="btn btn-sm btn-soft">

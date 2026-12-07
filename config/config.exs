@@ -17,6 +17,8 @@ config :pup_watch, :camera,
   record_source: "rtsp://127.0.0.1:8554/tapo",
   go2rtc_url: "http://127.0.0.1:1984",
   go2rtc_stream: "tapo",
+  # 720p: an old Chromecast decodes 1080p at under 12 fps
+  go2rtc_tv_stream: "tapo_sub",
   go2rtc_mp4_stream: "tapo_mp4",
   detect_size: {640, 360},
   detect_fps: 2

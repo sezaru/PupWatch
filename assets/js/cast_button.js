@@ -1,6 +1,9 @@
-// Sends the camera to a Chromecast as HLS, which the TV then pulls from /tv itself. Google's
+// Opens PupWatch's /tv page on a Chromecast through DashCast, a public receiver that
+// loads any URL; the TV then plays WebRTC itself, about as live as a phone. Google's
 // Cast sender only exists in Chrome, so other browsers never see the button.
 const SDK = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"
+const DASHCAST_APP_ID = "84912283"
+const DASHCAST_NS = "urn:x-cast:com.madmod.dashcast"
 
 let sdk
 
@@ -29,7 +32,7 @@ export const CastButton = {
   setup() {
     this.context = cast.framework.CastContext.getInstance()
     this.context.setOptions({
-      receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+      receiverApplicationId: DASHCAST_APP_ID,
       autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
     })
     this.onState = () => this.render()
@@ -45,18 +48,12 @@ export const CastButton = {
     await this.context.requestSession().catch(() => {})
     const session = this.context.getCurrentSession()
     if (!session) return
-    const media = new chrome.cast.media.MediaInfo(
-      this.el.dataset.url || `${location.origin}/tv/stream.m3u8`,
-      "application/x-mpegurl",
-    )
-    media.streamType = chrome.cast.media.StreamType.LIVE
-    media.hlsSegmentFormat = chrome.cast.media.HlsSegmentFormat.TS
-    media.hlsVideoSegmentFormat = chrome.cast.media.HlsVideoSegmentFormat.MPEG2_TS
-    media.metadata = new chrome.cast.media.GenericMediaMetadata()
-    media.metadata.title = "PupWatch"
-    const request = new chrome.cast.media.LoadRequest(media)
-    request.autoplay = true
-    session.loadMedia(request).catch(e => console.error("cast load failed", e))
+    // force: navigate the TV to the page instead of framing it, which PupWatch forbids.
+    // DashCast stops listening once it has navigated, so Stop casting relaunches it.
+    const url = this.el.dataset.url || `${location.origin}/tv`
+    session
+      .sendMessage(DASHCAST_NS, {url, force: true, reload: false, reload_time: 0})
+      .catch(e => console.error("cast load failed", e))
   },
 
   render() {
